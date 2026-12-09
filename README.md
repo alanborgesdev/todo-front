@@ -1,75 +1,79 @@
-# React + TypeScript + Vite
+# Todo Front
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplicação de lista de tarefas feita com React, TypeScript e Vite, integrada a uma API REST própria (`todo-api`) que guarda os dados em um banco PostgreSQL.
 
-Currently, two official plugins are available:
+Projeto de estudo do curso DevQuest.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Funcionalidades
 
-## React Compiler
+- Listar as tarefas salvas no banco
+- Adicionar uma nova tarefa
+- Marcar e desmarcar uma tarefa como concluída
+- Remover uma tarefa
+- Limpar todas as tarefas concluídas (**Clear Completed**)
+- Filtrar a lista por **All**, **Active** e **Completed**
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Todas as alterações são salvas na API, então continuam ao recarregar a página.
 
-## Expanding the ESLint configuration
+## Tecnologias
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Integração com a API
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+O front consome o back-end `todo-api` em `http://localhost:3000`:
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+| Ação na tela | Chamada à API |
+|---|---|
+| Carregar a lista | `GET /todos` |
+| Adicionar tarefa | `POST /todos` |
+| Marcar ou desmarcar | `PATCH /todos/:id` |
+| Remover uma tarefa | `DELETE /todos/:id` |
+| Clear Completed | `DELETE /todos/:id` para cada tarefa concluída |
 
-```
+A API usa os nomes `title` e `done`, e o front usa `text` e `completed`. A tradução entre os dois formatos é feita no hook `useTodo`.
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Como rodar
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+**Pré-requisito:** a [`todo-api`](https://github.com/alanborgesdev/todo-api) precisa estar rodando em `http://localhost:3000`.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+1. Clone o repositório e entre na pasta:
+
+   ```bash
+   git clone https://github.com/alanborgesdev/todo-front.git
+   cd todo-front
+   ```
+
+2. Instale as dependências:
+
+   ```bash
+   npm install
+   ```
+
+3. Inicie o projeto:
+
+   ```bash
+   npm run dev
+   ```
+
+O front abre em `http://localhost:5173`.
+
+## Estrutura principal
 
 ```
+src/
+├── components/   # TodoContainer, TodoForm, TodoHeader, TodoList
+├── hooks/
+│   └── useTodo.ts   # estado da lista e chamadas à API
+└── App.tsx
+```
+
+## Aprendizados
+
+- Consumo de API com `fetch` (`GET`, `POST`, `PATCH` e `DELETE`).
+- Conversão entre o formato da API e o formato usado na tela.
+- Esperar várias requisições com `Promise.all`.
+- CORS entre duas origens (front na porta 5173 e API na 3000).
