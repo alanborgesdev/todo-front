@@ -52,20 +52,17 @@ export const useTodo = () => {
         setFilter("all");
     };
 
-    const toggleTodoCompleted = (id: number) => {
-        const newTodoList = todoList.map((todo) => {
-            if (id === todo.id) {
-                const completed = !todo.completed;
+    const toggleTodoCompleted = async (id: number) => {
+        const todo = todoList.find((item) => item.id === id);
+        if (!todo) return;
 
-                return {
-                    ...todo,
-                    completed,
-                };
-            }
-            return todo;
+        await fetch(`http://localhost:3000/todos/${id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ done: !todo.completed }),
         });
 
-        setTodoList(newTodoList);
+        setTodoList(await getTodos());
     };
 
     const filteredTodos = todoList.filter((todo) => {
@@ -74,9 +71,19 @@ export const useTodo = () => {
         return true;
     });
 
-    const clearCompleted = () => {
-        setTodoList((prev) => prev.filter((todo) => !todo.completed));
-    };
+    const clearCompleted = async () => {
+    const completed = todoList.filter((todo) => todo.completed);
+
+    await Promise.all(
+        completed.map((todo) =>
+            fetch(`http://localhost:3000/todos/${todo.id}`, {
+                method: "DELETE",
+            })
+        )
+    );
+
+    setTodoList(await getTodos());
+};
 
     const removeCompleted = async (id: number) => {
         await fetch(`http://localhost:3000/todos/${id}`, {
